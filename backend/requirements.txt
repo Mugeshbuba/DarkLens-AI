@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+playwright
+scikit-learn
+pandas
+numpy
+pillow
+python-multipart
+pytesseract
