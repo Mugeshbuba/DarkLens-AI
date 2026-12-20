@@ -10,16 +10,16 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Check backend connection
-  useEffect(() => {
-    fetch('http://127.0.0.1:8000/health')
-      .then(response => response.json())
-      .then(data => {
-        setBackendStatus(
-          data.status === 'healthy' ? 'Connected' : 'Unavailable'
-        )
-      })
-      .catch(() => setBackendStatus('Disconnected'))
-  }, [])
+useEffect(() => {
+  fetch('https://darklens-ai.onrender.com/health')
+    .then(response => response.json())
+    .then(data => {
+      setBackendStatus(
+        data.status === 'healthy' ? 'Connected' : 'Unavailable'
+      )
+    })
+    .catch(() => setBackendStatus('Disconnected'))
+}, [])
 
   // Submit website URL and inspect website
   const handleStartAudit = async () => {
@@ -34,7 +34,7 @@ function App() {
     setAuditResult(null)
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/audit', {
+     const response = await fetch('https://darklens-ai.onrender.com/audit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
