@@ -9,6 +9,10 @@ from starlette.concurrency import run_in_threadpool
 
 from app.services.browser_service import inspect_website
 from app.services.ocr_service import extract_text_from_image
+from app.detectors.false_urgency import detect_false_urgency
+from app.detectors.basket_sneaking import detect_basket_sneaking
+from app.detectors.drip_pricing import detect_drip_pricing
+from app.detectors.confirm_shaming import detect_confirm_shaming
 
 
 app = FastAPI(
@@ -80,6 +84,21 @@ async def start_audit(request: AuditRequest):
                 detail=result
             )
 
+        page_text = result.get("page_text", "")
+
+        detector_results = {
+            "false_urgency": detect_false_urgency(page_text),
+            "basket_sneaking": detect_basket_sneaking(page_text),
+            "drip_pricing": detect_drip_pricing(page_text),
+            "confirm_shaming": detect_confirm_shaming(page_text),
+        }
+
+        result["dark_pattern_analysis"] = detector_results
+
+        result["message"] = (
+            "Website inspection and initial dark pattern analysis completed."
+        )
+
         return result
 
     except HTTPException:
@@ -90,7 +109,6 @@ async def start_audit(request: AuditRequest):
             status_code=500,
             detail=str(error) or type(error).__name__
         )
-
 
 
 @app.post("/upload-screenshot")

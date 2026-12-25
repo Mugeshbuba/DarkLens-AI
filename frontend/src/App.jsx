@@ -11,7 +11,7 @@ function App() {
 
   // Check backend connection
 useEffect(() => {
-  fetch('https://darklens-ai.onrender.com/health')
+fetch('https://darklens-ai.onrender.com/health')
     .then(response => response.json())
     .then(data => {
       setBackendStatus(
@@ -34,7 +34,7 @@ useEffect(() => {
     setAuditResult(null)
 
     try {
-     const response = await fetch('https://darklens-ai.onrender.com/audit', {
+  const response = await fetch('https://darklens-ai.onrender.com/audit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
@@ -197,13 +197,59 @@ useEffect(() => {
                   </p>
                 </div>
 
+              </div><div className="detector-analysis">
+  <div className="results-heading">
+    <div>
+      <span className="results-label">DARK PATTERN ANALYSIS</span>
+      <h2>Detection Results</h2>
+    </div>
+  </div>
+
+  {auditResult.dark_pattern_analysis && (
+    <div className="result-grid">
+      {Object.entries(auditResult.dark_pattern_analysis).map(
+        ([key, detector]) => (
+          <div className="result-card" key={key}>
+            <span>{detector.pattern}</span>
+
+            <strong>
+              {detector.status}
+            </strong>
+
+            <p>
+              Signal Score:{" "}
+              {detector.signal_score ?? detector.confidence ?? 0}
+            </p>
+
+            {detector.evidence?.length > 0 && (
+              <div>
+                <span>Evidence:</span>
+                <ul>
+                  {detector.evidence.map((item, index) => (
+                    <li key={index}>
+                      {item.text || item.matched_text}
+                    </li>
+                  ))}
+                </ul>
               </div>
+            )}
 
-              <p className="results-note">
-                These are initial website inspection results.
-                Dark pattern detection has not been performed yet.
-              </p>
+            <p className="page-text">
+              {detector.message}
+            </p>
+          </div>
+        )
+      )}
+    </div>
+  )}
+</div>
 
+<p className="results-note">
+  Detection results represent potential signals based on collected website text.
+  Additional evidence and contextual review are required to confirm deceptive design.
+</p>
+
+          
             </section>
           )}
 
